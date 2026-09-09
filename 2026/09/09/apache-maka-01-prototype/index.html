@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="本系列面向的读者是 Agent 初学者、以及对相关技术感兴趣的同学，我将按照我的理解，把 Apache Maka 这个项目的演进过程展示给大家。 本篇作为起始，我将介绍 Apache Maka 的原型以及一些根本理念。 首先，读者需要明白什么是 AI Agent，简单来讲，是一个将 LLM 和本地工具进行组合的连接器，类似于“神经”这个概念，将“大脑”发送的指令传递给“四肢”，也将“四肢”的行为反">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Apache Maka 系列（一）原型">
+<meta property="og:url" content="https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/index.html">
+<meta property="og:site_name" content="Wloby">
+<meta property="og:description" content="本系列面向的读者是 Agent 初学者、以及对相关技术感兴趣的同学，我将按照我的理解，把 Apache Maka 这个项目的演进过程展示给大家。 本篇作为起始，我将介绍 Apache Maka 的原型以及一些根本理念。 首先，读者需要明白什么是 AI Agent，简单来讲，是一个将 LLM 和本地工具进行组合的连接器，类似于“神经”这个概念，将“大脑”发送的指令传递给“四肢”，也将“四肢”的行为反">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-09-09T10:10:31.000Z">
+<meta property="article:modified_time" content="2026-09-09T10:57:17.355Z">
+<meta property="article:author" content="Joob1n">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Apache Maka">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/wloby-web/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/wloby-web/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/wloby-web/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>Apache Maka 系列（一）原型</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/wloby-web/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/wloby-web/">首页</a></li><!--
+     --><!--
+       --><li><a href="/wloby-web/about/">关于</a></li><!--
+     --><!--
+       --><li><a href="/wloby-web/archives/">归档</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&text=Apache Maka 系列（一）原型"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&is_video=false&description=Apache Maka 系列（一）原型"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Apache Maka 系列（一）原型&body=Check out this article: https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&name=Apache Maka 系列（一）原型&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&t=Apache Maka 系列（一）原型"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        Apache Maka 系列（一）原型
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Joob1n</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-09-09T10:10:31.000Z" class="dt-published" itemprop="datePublished">2026-09-09</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/wloby-web/categories/%E6%8A%80%E6%9C%AF/">技术</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/wloby-web/tags/Agent/" rel="tag">Agent</a>, <a class="p-category" href="/wloby-web/tags/Apache-Maka/" rel="tag">Apache Maka</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>本系列面向的读者是 Agent 初学者、以及对相关技术感兴趣的同学，我将按照我的理解，把 Apache Maka 这个项目的演进过程展示给大家。</p>
+<p>本篇作为起始，我将介绍 Apache Maka 的原型以及一些根本理念。</p>
+<p>首先，读者需要明白什么是 AI Agent，简单来讲，是一个将 LLM 和本地工具进行组合的连接器，类似于“神经”这个概念，将“大脑”发送的指令传递给“四肢”，也将“四肢”的行为反馈给“大脑”。举个例子，“大脑”需要让“手”敲一段代码，同时告知“眼睛”注意观察代码变化。这需要“神经”将信号传递给“手”和“眼睛”。而“手”敲击键盘完毕，同时“眼睛”持续观察，将敲击和视觉信息通过“神经”传递给“大脑”。“大脑”判断是否有敲击反馈以及观察到的现象是否正确，结束后再发送下一轮指令。从而达到敲代码、删除重写等最终目的。</p>
+<p>而我们再映射到 AI Agent 中，就是 LLM 发送格式化的信息给到 AI Agent，AI Agent 通过这个调用不同的 Tools，比如 grep、gh、git push 等能力，然后这些 Tools 执行后得到完成、失败等结果，AI Agent 再将结果返回给 LLM。LLM 会思考并给出新的指令，重复上述循环，直到 LLM 认为任务完成。这就是所谓的 Loop，也就是不停地做上述操作，直到完成或者被外部因素介入中断。</p>
+<p>那么回到 Apache Maka，这个项目核心其实也是做这样的 Loop，但是在这个框架下，有各种细节可以优化、拓展。我们本系列就会基于我个人的理解，逐步进行相关部分的介绍。</p>
+<p>首先，我们先来看下 Apache Maka 的原型，或者说上述 Loop 如何落地？在这个 Loop 中，是由一些信息一点点构建的：用户发送的消息、Tools 执行的结果、LLM 产出的消息。这些消息是一个顺序结构，相互交替。这些就组成了 LLM 的上下文。并且在下次重启会话时，需要在已有的基础上继续，于是需要引入一个持久化结构。基于这个基本是顺序追加的结构，Apache Maka 采用了 Log is everything 的思想，将上述消息作为一个个 LogEvent 进行追加存储。</p>
+<p>看下细节，Apache Maka 使用的是 SQLite 作为底层存储，每一行是一个 LogEvent，可能是“用户发送的消息、Tools 执行的结果、LLM 产出的消息”中的任意一种。但是有一点比较反常识，Apache Maka 把所有的会话全部放到一个 <code>runtime_events</code> 表中，通过字段 <code>session_id</code> 进行区分。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE TABLE</span> runtime_events (</span><br><span class="line">  event_id       TEXT <span class="keyword">PRIMARY KEY</span>,</span><br><span class="line">  session_id     TEXT <span class="keyword">NOT NULL</span>,</span><br><span class="line">  invocation_id  TEXT <span class="keyword">NOT NULL</span>,</span><br><span class="line">  run_id         TEXT <span class="keyword">NOT NULL</span>,</span><br><span class="line">  turn_id        TEXT <span class="keyword">NOT NULL</span>,</span><br><span class="line">  event_seq      <span class="type">INTEGER</span> <span class="keyword">NOT NULL</span> <span class="keyword">CHECK</span> (event_seq <span class="operator">&gt;</span> <span class="number">0</span>),</span><br><span class="line">  event_kind     TEXT <span class="keyword">NOT NULL</span>,        <span class="comment">-- text / function_call / tool_dispatch / ...</span></span><br><span class="line">  payload_json   TEXT <span class="keyword">NOT NULL</span>,        <span class="comment">-- 完整事件体</span></span><br><span class="line">  committed_at   <span class="type">INTEGER</span> <span class="keyword">NOT NULL</span>,</span><br><span class="line">  <span class="keyword">UNIQUE</span> (invocation_id, event_seq)</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>那么就引出了，如果全局混到一起，对于 session，它的上下文是怎么组织的呢？是内存维护一份吗？还是每轮都进行一次计算获取？</p>
+<p>在介绍这个之前，我们需要引入一个相关的概念，“人类发出一次请求，然后 LLM 进行若干次工具调用和处理，最后给出答复”这个流程我们认为是一次完整的交互，Apache Maka 对此叫做一个 turn。也就是一个 turn 在通常情况下是以“人发一条消息”为起始点，以“LLM 给出最终答复”为终点的区间。</p>
+<p>那么回到 Apache Maka 的单个 session 上下文维护，采用的是通常每一轮 turn 对应一个物理执行实例，叫做 <code>AgentRun</code>，上下文是被这个 <code>AgentRun</code> 持有的。<code>AgentRun</code> 启动时，会从头加载整个会话的 LogEvents，维护一个内存的上下文。当本次 turn 运行结束，<code>AgentRun</code> 释放时，内存也随之释放，下次再运行 turn 时，新的 <code>AgentRun</code> 又会进行相关的上下文组织。</p>
+<p>此处读者如果了解上下文窗口，必然会有疑问：这样全部加载，必然会导致上下文容量超限问题吧？是的，所以这里还有压缩能力。</p>
+<p>对于 Apache Maka 的压缩，我们本篇只进行基础介绍，后续压缩篇章再详谈。当上下文接近超限时，Apache Maka 会进行上下文压缩：将当前的 LogEvents 交给模型进行摘要，得到的产物叫做 checkpoint。但是注意，checkpoint 并不会作为 LogEvent 写入 <code>runtime_events</code>，而是作为一种特殊记录，放到另一个表进行存储，并且它记下了自己覆盖了前面哪一段 LogEvents。</p>
+<p>那么 <code>AgentRun</code> 加载上下文时是怎么用它的呢？其实很直接：照样把这个会话的 LogEvents 全部读出来，作为底稿，再到另一个表中拉取 checkpoint，把它所覆盖的那段 LogEvents 换成它的摘要，并将替换后的结果放入另一个序列中，这个过程就是 Apache Maka 的“投影”操作。这个“投影”其实就是最终发给模型的上下文，形态就是“checkpoint 摘要 + 它之后的 LogEvents”，如果没有 checkpoint，那么简单来讲这个投影内容就是底稿的拷贝。总结来讲，对于一个 <code>AgentRun</code>，内存有两份东西，一个是本 session 的全部 LogEvents 作为底稿，一个是通过 checkpoint 等操作进行的抽取投影，作为实际发送的上下文。</p>
+<p>由于是这样复原，上下文通常和上次 turn 结束时一致，并不会超过上下文窗口，如果超过，通常也是本次 turn 新输入的消息导致的，这种情况是会触发正常的压缩机制的。</p>
+<p>当然，压缩不会这么简单，甚至听起来有些没原由的粗暴，并且也会有各种特殊情况需要处理，和其他环节一样，具体的我们后续篇章再细谈。</p>
+<p>现在我们聊了“人类输入”、“一次交互”，但是这里还有一个很重要的东西：“Tools 使用”，因为在每个正常的 turn 内部，第一条一定是人类消息，最后一条一定是模型答复，而中间则可以是若干条“模型请求 + 工具调用”。所以接下来我们聊一下这个东西。</p>
+<p>就像本篇开头的例子一样，“大脑”需要通过“神经”来使“手、眼睛”完成动作。在 AI Agent 中，也是如此：LLM 返回一个符合协议的信息，AI Agent 通过这个协议解析并调用相关 Tool 并收集结果，再返回给 LLM。</p>
+<p>那么在 Apache Maka 内部，遵循这个大体规则，定义了 <code>function_call</code> 和 <code>function_response</code> 能力。这个比较好理解，但是 Apache Maka 引入了一个 <code>tool_dispatch</code> 标记。这个标记主要是为了解决状态解释问题，比如任务在 <code>function_call</code> 之后停止了，重启时无法确认本次 tool 调用是为什么停止了、在什么阶段停止的。所以在应用 tool 之前，打一个 <code>tool_dispatch</code> 标记，AI Agent 可以根据这个来确认 tool 是否进行了调用。</p>
+<p>但是还有个问题，如果 tool 调用了，但是随后 session 崩溃了，恢复时如何进行现场恢复和处理呢？Apache Maka 通过给每个 tool 引入一个解决方案标签来应对此事，比如打上“可以重跑”、“需要先检查工具产物才能确定”等标签，从而让任务恢复时摆脱薛定谔状态。</p>
+<p>以上就是本篇的全部内容了，主要是介绍了 Apache Maka 作为一个 AI Agent 的原型：Loop 模型下，若干次“人或者环境操作”和 LLM 交互来赋予 LLM 做事情的能力。其中受限于 LLM 的现有能力，引入了压缩、现场恢复等操作。后续篇章我们会基于原型，一步步发起功能或者业务挑战，来逐步介绍 Apache Maka 的功能。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/wloby-web/">首页</a></li>
+        
+          <li><a href="/wloby-web/about/">关于</a></li>
+        
+          <li><a href="/wloby-web/archives/">归档</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&text=Apache Maka 系列（一）原型"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&is_video=false&description=Apache Maka 系列（一）原型"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Apache Maka 系列（一）原型&body=Check out this article: https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&title=Apache Maka 系列（一）原型"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&name=Apache Maka 系列（一）原型&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://joob1n.github.io/wloby-web/2026/09/09/apache-maka-01-prototype/&t=Apache Maka 系列（一）原型"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2026
+    Joob1n
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/wloby-web/">首页</a></li><!--
+     --><!--
+       --><li><a href="/wloby-web/about/">关于</a></li><!--
+     --><!--
+       --><li><a href="/wloby-web/archives/">归档</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/wloby-web/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
